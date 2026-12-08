@@ -11,14 +11,14 @@ use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable implements JWTSubject
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable;
     use HasRoles;
+
 
     /**
      * The attributes that are mass assignable.
      *
-     * @var list<string>
+     * @var array<int, string>
      */
     protected $fillable = [
         'name',
@@ -29,11 +29,12 @@ class User extends Authenticatable implements JWTSubject
     /**
      * The attributes that should be hidden for serialization.
      *
-     * @var list<string>
+     * @var array<int, string>
      */
     protected $hidden = [
         'password',
         'remember_token',
+        'token_version',
     ];
 
     /**
@@ -46,28 +47,38 @@ class User extends Authenticatable implements JWTSubject
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'token_version' => 'integer',
         ];
     }
 
+    protected static function booted(): void
+    {
+        static::updating(function (User $user): void {
+            if ($user->isDirty('password')) {
+                $user->token_version = (int) $user->token_version + 1;
+            }
+        });
+    }
+
     /**
-     * Obtiene el identificador que se guardará en el claim "sub" del JWT.
-     * Normalmente es la clave primaria del usuario (por ejemplo, su ID).
+     * Get the identifier that will be stored in the subject claim of the JWT.
      *
      * @return mixed
      */
-    public function getJWTIdentifier(): mixed
+    public function getJWTIdentifier()
     {
         return $this->getKey();
     }
 
     /**
-     * Devuelve un arreglo clave-valor con claims personalizados que se
-     * añadirán al payload del JWT (por ejemplo, rol o permisos).
+     * Return a key value array, containing any custom claims to be added to the JWT.
      *
-     * @return array<string, mixed>
+     * @return array
      */
-    public function getJWTCustomClaims(): array
+    public function getJWTCustomClaims()
     {
-        return [];
+        return [
+            'token_version' => (int) $this->token_version,
+        ];
     }
 }

@@ -61,7 +61,21 @@ class AuthController extends Controller
      */
     public function me()
     {
-        return response()->json(auth("api")->user());   
+        $user = auth('api')->user();
+
+        if (!$user) {
+            return response()->json(['error' => 'Unauthorized'], 401);
+        }
+
+        return response()->json([
+            'id' => $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'role' => $user->getRoleNames()->first(),
+            'permissions' => $user->getAllPermissions()->pluck('name'),
+            'created_at' => $user->created_at,
+            'updated_at' => $user->updated_at,
+        ]);
     }
 
     /**
@@ -73,7 +87,7 @@ class AuthController extends Controller
     {
         auth("api")->logout();
 
-        return response()->json(['message' => 'Successfully logged out']);
+        return response()->json(['message' => 'Sesión cerrada correctamente.']);
     }
 
     /**
