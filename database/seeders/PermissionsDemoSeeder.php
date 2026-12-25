@@ -24,58 +24,23 @@ class PermissionsDemoSeeder extends Seeder
 
             // Dashboard
             ['name' => 'dashboard', 'module' => 'Dashboard', 'display_name' => 'Dashboard'],
-            ['name' => 'dashboard_licencias_vencer', 'module' => 'Dashboard', 'display_name' => 'Licencias por vencer'],
-            ['name' => 'dashboard_info_cards', 'module' => 'Dashboard', 'display_name' => 'Info cards'],
-            ['name' => 'dashboard_estado_viajes', 'module' => 'Dashboard', 'display_name' => 'Estado viajes'],
-            ['name' => 'dashboard_estado_viajes_resumen', 'module' => 'Dashboard', 'display_name' => 'Resumen viajes'],
-
-            // Roles
-            ['name' => 'list_role', 'module' => 'Roles', 'display_name' => 'Listar'],
-            ['name' => 'list_role_all', 'module' => 'Roles', 'display_name' => 'Listar todos'],
-            ['name' => 'read_role', 'module' => 'Roles', 'display_name' => 'Ver'],
-            ['name' => 'create_role', 'module' => 'Roles', 'display_name' => 'Crear'],
-            ['name' => 'update_role', 'module' => 'Roles', 'display_name' => 'Actualizar'],
-            ['name' => 'delete_role', 'module' => 'Roles', 'display_name' => 'Eliminar'],
 
             // Permissions
-            ['name' => 'list_permission', 'module' => 'Permisos', 'display_name' => 'Listar'],
+            // ['name' => 'list_permission', 'module' => 'Permisos', 'display_name' => 'Listar'],
 
-            // Users
-            ['name' => 'read_user_all', 'module' => 'Usuarios', 'display_name' => 'Listar todos'],
+            // Equipment categories
+            ['name' => 'list_equipment_category', 'module' => 'Categorías de equipos', 'display_name' => 'Listar'],
+            ['name' => 'read_equipment_category', 'module' => 'Categorías de equipos', 'display_name' => 'Ver'],
+            ['name' => 'create_equipment_category', 'module' => 'Categorías de equipos', 'display_name' => 'Crear'],
+            ['name' => 'update_equipment_category', 'module' => 'Categorías de equipos', 'display_name' => 'Actualizar'],
+            ['name' => 'delete_equipment_category', 'module' => 'Categorías de equipos', 'display_name' => 'Desactivar'],
 
-            // Vehicles
-            ['name' => 'existe_placa_vehicle', 'module' => 'Vehiculos', 'display_name' => 'Validar placa'],
-            ['name' => 'list_vehicle', 'module' => 'Vehiculos', 'display_name' => 'Listar'],
-            ['name' => 'list_vehicle_all', 'module' => 'Vehiculos', 'display_name' => 'Listar todos'],
-            ['name' => 'read_vehicle', 'module' => 'Vehiculos', 'display_name' => 'Ver'],
-            ['name' => 'create_vehicle', 'module' => 'Vehiculos', 'display_name' => 'Crear'],
-            ['name' => 'update_vehicle', 'module' => 'Vehiculos', 'display_name' => 'Actualizar'],
-            ['name' => 'delete_vehicle', 'module' => 'Vehiculos', 'display_name' => 'Eliminar'],
-
-            // Carbodies
-            ['name' => 'existe_placa_carbody', 'module' => 'Carrocerias', 'display_name' => 'Validar placa'],
-            ['name' => 'list_carbody', 'module' => 'Carrocerias', 'display_name' => 'Listar'],
-            ['name' => 'list_carbody_all', 'module' => 'Carrocerias', 'display_name' => 'Listar todos'],
-            ['name' => 'read_carbody', 'module' => 'Carrocerias', 'display_name' => 'Ver'],
-            ['name' => 'create_carbody', 'module' => 'Carrocerias', 'display_name' => 'Crear'],
-            ['name' => 'update_carbody', 'module' => 'Carrocerias', 'display_name' => 'Actualizar'],
-            ['name' => 'delete_carbody', 'module' => 'Carrocerias', 'display_name' => 'Eliminar'],
-
-            // Drivers
-            ['name' => 'list_driver', 'module' => 'Conductores', 'display_name' => 'Listar'],
-            ['name' => 'list_driver_all', 'module' => 'Conductores', 'display_name' => 'Listar todos'],
-            ['name' => 'read_driver', 'module' => 'Conductores', 'display_name' => 'Ver'],
-            ['name' => 'create_driver', 'module' => 'Conductores', 'display_name' => 'Crear'],
-            ['name' => 'update_driver', 'module' => 'Conductores', 'display_name' => 'Actualizar'],
-            ['name' => 'delete_driver', 'module' => 'Conductores', 'display_name' => 'Eliminar'],
-
-            // Trips
-            ['name' => 'list_trip', 'module' => 'Viajes', 'display_name' => 'Listar'],
-            ['name' => 'list_trip_all', 'module' => 'Viajes', 'display_name' => 'Listar todos'],
-            ['name' => 'read_trip', 'module' => 'Viajes', 'display_name' => 'Ver'],
-            ['name' => 'create_trip', 'module' => 'Viajes', 'display_name' => 'Crear'],
-            ['name' => 'update_trip', 'module' => 'Viajes', 'display_name' => 'Actualizar'],
-            ['name' => 'delete_trip', 'module' => 'Viajes', 'display_name' => 'Eliminar'],
+            // Equipment
+            ['name' => 'list_equipment', 'module' => 'Equipos', 'display_name' => 'Listar'],
+            ['name' => 'read_equipment', 'module' => 'Equipos', 'display_name' => 'Ver'],
+            ['name' => 'create_equipment', 'module' => 'Equipos', 'display_name' => 'Crear'],
+            ['name' => 'update_equipment', 'module' => 'Equipos', 'display_name' => 'Actualizar'],
+            ['name' => 'delete_equipment', 'module' => 'Equipos', 'display_name' => 'Dar de baja'],
 
         ];
         

@@ -15,7 +15,9 @@ class DatabaseSeeder extends Seeder
     {
         // Llamar a todos los seeders que creamos
         $this->call([
-            PermissionsDemoSeeder::class
+            PermissionsDemoSeeder::class,
+            EquipmentCategorySeeder::class,
+            EquipmentSeeder::class,
         ]);
     }
 }
