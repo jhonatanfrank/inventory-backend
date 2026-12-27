@@ -14,6 +14,7 @@ return new class extends Migration
             $table->string('employee_number')->nullable()->unique();
             $table->string('name');
             $table->string('email')->nullable();
+            $table->string('dni', 20)->nullable();
             $table->boolean('active')->default(true);
             $table->timestamps();
         });

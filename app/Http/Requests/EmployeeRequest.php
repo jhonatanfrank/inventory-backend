@@ -27,6 +27,7 @@ class EmployeeRequest extends FormRequest
             'name' => [$required, 'string', 'max:255'],
             'employee_number' => ['exclude'],
             'email' => ['sometimes', 'nullable', 'email', 'max:255'],
+            'dni' => ['sometimes', 'nullable', 'string', 'max:20'],
             'user_id' => ['sometimes', 'nullable', 'integer', Rule::exists('users', 'id'), $userRule],
             'active' => ['sometimes', 'boolean'],
         ];

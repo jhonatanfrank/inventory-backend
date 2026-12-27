@@ -86,7 +86,7 @@ class EquipmentSeeder extends Seeder
 
         $categoryCount = $categories->count();
 
-        foreach (range(1, 15) as $number) {
+        foreach (range(1, 40) as $number) {
             $category = $categories[($number - 1) % $categoryCount];
             $categoryName = (string) $category->getAttribute('name');
             $categoryKey = Str::slug($categoryName, '_');

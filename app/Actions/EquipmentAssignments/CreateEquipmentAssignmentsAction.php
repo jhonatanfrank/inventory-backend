@@ -53,14 +53,29 @@ class CreateEquipmentAssignmentsAction
                 ]);
             }
 
+            $equipmentObservations = collect($data['equipment_observations'] ?? [])->keyBy('equipment_id');
+            $assignedAt = $data['assigned_at'] ?? now();
+
             return $equipment
-                ->map(fn (Equipment $item) => $item->assignments()->create([
-                    'employee_id' => $employee->getKey(),
-                    'assigned_by' => $assignedBy,
-                    'assigned_at' => now(),
-                    'notes' => $data['notes'] ?? null,
-                ]))
-                ->load(['equipment', 'employee', 'assigningUser']);
+                ->map(function (Equipment $item) use (
+                    $employee,
+                    $assignedBy,
+                    $data,
+                    $equipmentObservations,
+                    $assignedAt
+                ) {
+                    $equipmentObservation = $equipmentObservations->get($item->getKey());
+
+                    return $item->assignments()->create([
+                        'employee_id' => $employee->getKey(),
+                        'assigned_by' => $assignedBy,
+                        'assigned_at' => $assignedAt,
+                        'observation_handover' => $equipmentObservation['observation_handover']
+                            ?? $data['observation_handover']
+                            ?? null,
+                    ]);
+                })
+                ->load(['equipment.category', 'employee', 'assigningUser', 'documents']);
         });
     }
 }

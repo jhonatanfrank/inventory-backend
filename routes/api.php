@@ -33,8 +33,18 @@ Route::group(['middleware' => ['auth:api', 'token-version']], function () {
         ->middleware('permission:list_equipment_assignment');
     Route::post('employees/{employee}/equipment-assignments', [EmployeeController::class, 'assignEquipment'])
         ->middleware('permission:create_equipment_assignment');
+    Route::get('equipment-assignments', [EquipmentAssignmentController::class, 'index'])
+        ->middleware('permission:list_equipment_assignment');
     Route::get('equipment-assignments/available', [EquipmentAssignmentController::class, 'available'])
         ->middleware('permission:list_equipment_assignment|create_equipment_assignment');
+    Route::get('equipment-assignments/{equipmentAssignment}', [EquipmentAssignmentController::class, 'show'])
+        ->middleware('permission:read_equipment_assignment');
+    Route::patch('equipment-assignments/{equipmentAssignment}', [EquipmentAssignmentController::class, 'update'])
+        ->middleware('permission:update_equipment_assignment');
+    Route::get('equipment-assignments/{equipmentAssignment}/documents/{type}', [EquipmentAssignmentController::class, 'document'])
+        ->middleware('permission:read_equipment_assignment');
+    Route::post('equipment-assignments/{equipmentAssignment}/documents/{type}', [EquipmentAssignmentController::class, 'uploadDocument'])
+        ->middleware('permission:manage_equipment_assignment_documents');
     Route::patch('equipment-assignments/{equipmentAssignment}/return', [EquipmentAssignmentController::class, 'return'])
         ->middleware('permission:return_equipment_assignment');
 

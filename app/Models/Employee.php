@@ -13,6 +13,7 @@ class Employee extends Model
         'employee_number',
         'name',
         'email',
+        'dni',
         'active',
     ];
 

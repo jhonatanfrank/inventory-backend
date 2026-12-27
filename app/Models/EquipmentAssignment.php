@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class EquipmentAssignment extends Model
 {
@@ -13,7 +14,8 @@ class EquipmentAssignment extends Model
         'assigned_by',
         'assigned_at',
         'returned_at',
-        'notes',
+        'observation_handover',
+        'observation_return',
     ];
 
     protected function casts(): array
@@ -37,5 +39,10 @@ class EquipmentAssignment extends Model
     public function assigningUser(): BelongsTo
     {
         return $this->belongsTo(User::class, 'assigned_by');
+    }
+
+    public function documents(): HasMany
+    {
+        return $this->hasMany(EquipmentAssignmentDocument::class);
     }
 }

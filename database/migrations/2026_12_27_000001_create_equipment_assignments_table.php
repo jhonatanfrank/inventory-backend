@@ -18,7 +18,8 @@ return new class extends Migration
             $table->unsignedBigInteger('active_equipment_id')
                 ->nullable()
                 ->storedAs('CASE WHEN returned_at IS NULL THEN equipment_id ELSE NULL END');
-            $table->text('notes')->nullable();
+            $table->text('observation_handover')->nullable();
+            $table->text('observation_return')->nullable();
             $table->timestamps();
 
             $table->unique('active_equipment_id');

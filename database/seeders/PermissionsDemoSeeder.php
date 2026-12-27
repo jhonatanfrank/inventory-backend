@@ -51,8 +51,11 @@ class PermissionsDemoSeeder extends Seeder
 
             // Equipment assignments
             ['name' => 'list_equipment_assignment', 'module' => 'Asignaciones de equipos', 'display_name' => 'Listar'],
+            ['name' => 'read_equipment_assignment', 'module' => 'Asignaciones de equipos', 'display_name' => 'Ver'],
             ['name' => 'create_equipment_assignment', 'module' => 'Asignaciones de equipos', 'display_name' => 'Asignar'],
+            ['name' => 'update_equipment_assignment', 'module' => 'Asignaciones de equipos', 'display_name' => 'Actualizar'],
             ['name' => 'return_equipment_assignment', 'module' => 'Asignaciones de equipos', 'display_name' => 'Registrar devolución'],
+            ['name' => 'manage_equipment_assignment_documents', 'module' => 'Asignaciones de equipos', 'display_name' => 'Gestionar actas PDF'],
 
         ];
         
