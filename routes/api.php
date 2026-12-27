@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\EmployeeController;
+use App\Http\Controllers\EquipmentAssignmentController;
 use App\Http\Controllers\EquipmentCategoryController;
 use App\Http\Controllers\EquipmentController;
 use App\Http\Controllers\PermissionController;
@@ -16,6 +18,25 @@ Route::group([
 
 Route::group(['middleware' => ['auth:api', 'token-version']], function () {
     Route::get('permissions', [PermissionController::class, 'index'])->middleware('permission:list_permission');
+
+    Route::get('employees', [EmployeeController::class, 'index'])
+        ->middleware('permission:list_employee|create_equipment_assignment');
+    Route::post('employees', [EmployeeController::class, 'store'])
+        ->middleware('permission:create_employee');
+    Route::get('employees/{employee}', [EmployeeController::class, 'show'])
+        ->middleware('permission:read_employee');
+    Route::match(['put', 'patch'], 'employees/{employee}', [EmployeeController::class, 'update'])
+        ->middleware('permission:update_employee');
+    Route::delete('employees/{employee}', [EmployeeController::class, 'destroy'])
+        ->middleware('permission:delete_employee');
+    Route::get('employees/{employee}/equipment-assignments', [EmployeeController::class, 'assignments'])
+        ->middleware('permission:list_equipment_assignment');
+    Route::post('employees/{employee}/equipment-assignments', [EmployeeController::class, 'assignEquipment'])
+        ->middleware('permission:create_equipment_assignment');
+    Route::get('equipment-assignments/available', [EquipmentAssignmentController::class, 'available'])
+        ->middleware('permission:list_equipment_assignment|create_equipment_assignment');
+    Route::patch('equipment-assignments/{equipmentAssignment}/return', [EquipmentAssignmentController::class, 'return'])
+        ->middleware('permission:return_equipment_assignment');
 
     Route::get('equipment-categories', [EquipmentCategoryController::class, 'index'])
         ->middleware('permission:list_equipment_category');

@@ -42,6 +42,18 @@ class PermissionsDemoSeeder extends Seeder
             ['name' => 'update_equipment', 'module' => 'Equipos', 'display_name' => 'Actualizar'],
             ['name' => 'delete_equipment', 'module' => 'Equipos', 'display_name' => 'Dar de baja'],
 
+            // Employees
+            ['name' => 'list_employee', 'module' => 'Empleados', 'display_name' => 'Listar'],
+            ['name' => 'read_employee', 'module' => 'Empleados', 'display_name' => 'Ver'],
+            ['name' => 'create_employee', 'module' => 'Empleados', 'display_name' => 'Crear'],
+            ['name' => 'update_employee', 'module' => 'Empleados', 'display_name' => 'Actualizar'],
+            ['name' => 'delete_employee', 'module' => 'Empleados', 'display_name' => 'Desactivar'],
+
+            // Equipment assignments
+            ['name' => 'list_equipment_assignment', 'module' => 'Asignaciones de equipos', 'display_name' => 'Listar'],
+            ['name' => 'create_equipment_assignment', 'module' => 'Asignaciones de equipos', 'display_name' => 'Asignar'],
+            ['name' => 'return_equipment_assignment', 'module' => 'Asignaciones de equipos', 'display_name' => 'Registrar devolución'],
+
         ];
         
         // Crear permisos (evita duplicados)

@@ -4,45 +4,47 @@ namespace Database\Seeders;
 
 use App\Models\Equipment;
 use App\Models\EquipmentCategory;
+use App\Services\Equipment\EquipmentAssetTagGenerator;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 use RuntimeException;
 
 class EquipmentSeeder extends Seeder
 {
-    public function run(): void
+    public function run(EquipmentAssetTagGenerator $assetTagGenerator): void
     {
         $products = [
-            'printer' => [
+            'impresoras' => [
                 ['HP', 'LaserJet Pro M404'],
                 ['Canon', 'i-SENSYS LBP243dw'],
                 ['Epson', 'EcoTank L3250'],
             ],
-            'cellphone' => [
+            'celulares' => [
                 ['Samsung', 'Galaxy A55'],
                 ['Apple', 'iPhone 14'],
                 ['Motorola', 'Moto G84'],
             ],
-            'sim' => [
+            'sim_cards' => [
                 ['Claro', 'SIM 4G'],
                 ['Movistar', 'SIM 4G'],
                 ['Entel', 'SIM 4G'],
             ],
-            'laptop' => [
+            'laptops' => [
                 ['Dell', 'Latitude 5440'],
                 ['Lenovo', 'ThinkPad E14'],
                 ['HP', 'ProBook 450'],
             ],
-            'desktop_pc' => [
+            'computadoras_de_escritorio' => [
                 ['Dell', 'OptiPlex 7010'],
                 ['Lenovo', 'ThinkCentre M70s'],
                 ['HP', 'ProDesk 400 G9'],
             ],
-            'keyboard' => [
+            'teclados' => [
                 ['Logitech', 'K120'],
                 ['Dell', 'KB216'],
                 ['Microsoft', 'Wired Keyboard 600'],
             ],
-            'headphones' => [
+            'audifonos' => [
                 ['Jabra', 'Evolve 20'],
                 ['Logitech', 'H390'],
                 ['Sony', 'MDR-ZX110'],
@@ -52,7 +54,7 @@ class EquipmentSeeder extends Seeder
                 ['Dell', 'MS116'],
                 ['Microsoft', 'Basic Optical Mouse'],
             ],
-            'accessory' => [
+            'otros_accesorios' => [
                 ['TP-Link', 'USB Wi-Fi Adapter'],
                 ['Anker', 'USB-C Hub'],
                 ['APC', 'Surge Protector'],
@@ -62,15 +64,15 @@ class EquipmentSeeder extends Seeder
         $states = ['available', 'available', 'available', 'in_maintenance', 'retired', 'lost'];
         $conditions = ['new', 'good', 'good', 'fair', 'poor', 'damaged'];
         $baseCosts = [
-            'printer' => 180,
-            'cellphone' => 250,
-            'sim' => 5,
-            'laptop' => 700,
-            'desktop_pc' => 600,
-            'keyboard' => 15,
-            'headphones' => 35,
+            'impresoras' => 180,
+            'celulares' => 250,
+            'sim_cards' => 5,
+            'laptops' => 700,
+            'computadoras_de_escritorio' => 600,
+            'teclados' => 15,
+            'audifonos' => 35,
             'mouse' => 12,
-            'accessory' => 25,
+            'otros_accesorios' => 25,
         ];
 
         $categories = EquipmentCategory::query()
@@ -84,29 +86,36 @@ class EquipmentSeeder extends Seeder
 
         $categoryCount = $categories->count();
 
-        foreach (range(1, 666) as $number) {
+        foreach (range(1, 15) as $number) {
             $category = $categories[($number - 1) % $categoryCount];
-            $categoryCode = (string) $category->getAttribute('code');
             $categoryName = (string) $category->getAttribute('name');
-            $variants = $products[$categoryCode] ?? [['Genérico', $categoryName]];
+            $categoryKey = Str::slug($categoryName, '_');
+            $variants = $products[$categoryKey] ?? [['Genérico', $categoryName]];
             $variant = $variants[intdiv($number - 1, $categoryCount) % \count($variants)];
             $purchaseDate = now()->subDays(90 + $number * 15);
+            $serialNumber = \sprintf('DEMO-SN-%03d', $number);
+            $equipment = Equipment::withTrashed()->firstOrNew([
+                'serial_number' => $serialNumber,
+            ]);
+            $assetTag = $equipment->exists
+                && str_starts_with((string) $equipment->getAttribute('asset_tag'), $category->code.'-')
+                ? $equipment->getAttribute('asset_tag')
+                : $assetTagGenerator->generate($category);
 
-            $equipment = Equipment::withTrashed()->updateOrCreate(
-                ['asset_tag' => \sprintf('DEMO-EQ-%03d', $number)],
-                [
-                    'category_id' => $category->getKey(),
-                    'serial_number' => \sprintf('DEMO-SN-%03d', $number),
-                    'brand' => $variant[0],
-                    'model' => $variant[1],
-                    'purchase_date' => $purchaseDate->toDateString(),
-                    'purchase_cost' => ($baseCosts[$categoryCode] ?? 50) + $number * 3.25,
-                    'warranty_until' => $purchaseDate->copy()->addYears(2)->toDateString(),
-                    'lifecycle_state' => $states[($number - 1) % \count($states)],
-                    'physical_condition' => $conditions[($number - 1) % \count($conditions)],
-                    'notes' => 'Registro de ejemplo para pruebas.',
-                ]
-            );
+            $equipment->fill([
+                'asset_tag' => $assetTag,
+                'category_id' => $category->getKey(),
+                'serial_number' => $serialNumber,
+                'brand' => $variant[0],
+                'model' => $variant[1],
+                'purchase_date' => $purchaseDate->toDateString(),
+                'purchase_cost' => ($baseCosts[$categoryKey] ?? 50) + $number * 3.25,
+                'warranty_until' => $purchaseDate->copy()->addYears(2)->toDateString(),
+                'lifecycle_state' => $states[($number - 1) % \count($states)],
+                'physical_condition' => $conditions[($number - 1) % \count($conditions)],
+                'notes' => 'Registro de ejemplo para pruebas.',
+            ]);
+            $equipment->save();
 
             if ($equipment->trashed()) {
                 $equipment->restore();

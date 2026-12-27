@@ -18,7 +18,6 @@ class EquipmentRequest extends FormRequest
     {
         $required = $this->isMethod('PATCH') ? 'sometimes' : 'required';
         $equipment = $this->route('equipment');
-        $assetTagRule = Rule::unique('equipment', 'asset_tag');
         $categoryRule = Rule::exists('equipment_categories', 'id')
             ->where(fn (Builder $query) => $query->where(function (Builder $query) use ($equipment) {
                 $query
@@ -31,12 +30,8 @@ class EquipmentRequest extends FormRequest
                 }
             }));
 
-        if ($equipment instanceof Equipment) {
-            $assetTagRule->ignore($equipment->getKey());
-        }
-
         return [
-            'asset_tag' => [$required, 'string', 'max:255', $assetTagRule],
+            'asset_tag' => ['exclude'],
             'category_id' => [$required, 'integer', $categoryRule],
             'serial_number' => ['sometimes', 'nullable', 'string', 'max:255'],
             'brand' => ['sometimes', 'nullable', 'string', 'max:255'],

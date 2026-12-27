@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Equipment extends Model
@@ -36,5 +38,15 @@ class Equipment extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(EquipmentCategory::class)->withTrashed();
+    }
+
+    public function assignments(): HasMany
+    {
+        return $this->hasMany(EquipmentAssignment::class);
+    }
+
+    public function currentAssignment(): HasOne
+    {
+        return $this->hasOne(EquipmentAssignment::class)->whereNull('returned_at');
     }
 }

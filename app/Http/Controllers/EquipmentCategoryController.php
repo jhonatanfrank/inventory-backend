@@ -2,66 +2,64 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\EquipmentCategories\CreateEquipmentCategoryAction;
+use App\Actions\EquipmentCategories\DeleteEquipmentCategoryAction;
+use App\Actions\EquipmentCategories\ListEquipmentCategoriesAction;
+use App\Actions\EquipmentCategories\ShowEquipmentCategoryAction;
+use App\Actions\EquipmentCategories\UpdateEquipmentCategoryAction;
 use App\Http\Requests\EquipmentCategoryRequest;
 use App\Models\EquipmentCategory;
 use Illuminate\Http\JsonResponse;
 
 class EquipmentCategoryController extends Controller
 {
-    public function index(): JsonResponse
+    public function index(ListEquipmentCategoriesAction $action): JsonResponse
     {
-        $categories = EquipmentCategory::query()
-            ->withCount('equipment')
-            ->orderBy('name')
-            ->paginate(7);
-
         return response()->json([
             'success' => true,
-            'data' => $categories,
-        ]);
+            'message' => 'Categorías obtenidas.',
+            'data' => $action->execute(),
+        ], 200);
     }
 
-    public function store(EquipmentCategoryRequest $request): JsonResponse
+    public function store(EquipmentCategoryRequest $request, CreateEquipmentCategoryAction $action): JsonResponse
     {
-        $category = EquipmentCategory::create($request->validated());
-
         return response()->json([
             'success' => true,
             'message' => 'Categoría creada.',
-            'data' => $category,
+            'data' => $action->execute($request->validated()),
         ], 201);
     }
 
-    public function show(EquipmentCategory $equipmentCategory): JsonResponse
+    public function show(EquipmentCategory $equipmentCategory, ShowEquipmentCategoryAction $action): JsonResponse
     {
-        $equipmentCategory->loadCount('equipment');
-
         return response()->json([
             'success' => true,
-            'data' => $equipmentCategory,
-        ]);
+            'message' => 'Categoría obtenida.',
+            'data' => $action->execute($equipmentCategory),
+        ], 200);
     }
 
-    public function update(EquipmentCategoryRequest $request, EquipmentCategory $equipmentCategory): JsonResponse
-    {
-        $equipmentCategory->update($request->validated());
-
+    public function update(
+        EquipmentCategoryRequest $request,
+        EquipmentCategory $equipmentCategory,
+        UpdateEquipmentCategoryAction $action
+    ): JsonResponse {
         return response()->json([
             'success' => true,
             'message' => 'Categoría actualizada.',
-            'data' => $equipmentCategory->fresh()->loadCount('equipment'),
-        ]);
+            'data' => $action->execute($equipmentCategory, $request->validated()),
+        ], 200);
     }
 
-    public function destroy(EquipmentCategory $equipmentCategory): JsonResponse
-    {
-        $equipmentCategory->update(['active' => false]);
-        $equipmentCategory->delete();
-
+    public function destroy(
+        EquipmentCategory $equipmentCategory,
+        DeleteEquipmentCategoryAction $action
+    ): JsonResponse {
         return response()->json([
             'success' => true,
             'message' => 'Categoría eliminada.',
-            'data' => $equipmentCategory,
-        ]);
+            'data' => $action->execute($equipmentCategory),
+        ], 200);
     }
 }

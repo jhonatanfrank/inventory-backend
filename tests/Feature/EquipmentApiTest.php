@@ -41,33 +41,54 @@ class EquipmentApiTest extends TestCase
     public function test_equipment_can_be_created_with_an_active_category(): void
     {
         $category = EquipmentCategory::create([
-            'code' => 'laptop',
+            'code' => 'LAP-001',
             'name' => 'Laptops',
         ]);
         $token = $this->tokenForPermissions(['create_equipment']);
 
         $this->withToken($token)
             ->postJson('/api/equipment', [
-                'asset_tag' => 'LAP-001',
+                'asset_tag' => 'ETIQUETA-MANUAL',
                 'category_id' => $category->getKey(),
                 'brand' => 'Dell',
                 'purchase_cost' => 850.50,
             ])
             ->assertCreated()
-            ->assertJsonPath('data.asset_tag', 'LAP-001')
-            ->assertJsonPath('data.category.code', 'laptop');
+            ->assertJsonPath('data.asset_tag', 'LAP-001-0001')
+            ->assertJsonPath('data.category.code', 'LAP-001');
 
         $this->assertDatabaseHas('equipment', [
-            'asset_tag' => 'LAP-001',
+            'asset_tag' => 'LAP-001-0001',
             'category_id' => $category->getKey(),
             'purchase_cost' => 850.50,
         ]);
     }
 
+    public function test_equipment_tags_are_sequential_and_not_reused_after_soft_delete(): void
+    {
+        $category = EquipmentCategory::create([
+            'code' => 'LAP-001',
+            'name' => 'Laptops',
+        ]);
+        $token = $this->tokenForPermissions(['create_equipment']);
+
+        $firstResponse = $this->withToken($token)
+            ->postJson('/api/equipment', ['category_id' => $category->getKey()])
+            ->assertCreated()
+            ->assertJsonPath('data.asset_tag', 'LAP-001-0001');
+
+        Equipment::findOrFail($firstResponse->json('data.id'))->delete();
+
+        $this->withToken($token)
+            ->postJson('/api/equipment', ['category_id' => $category->getKey()])
+            ->assertCreated()
+            ->assertJsonPath('data.asset_tag', 'LAP-001-0002');
+    }
+
     public function test_equipment_category_options_only_return_active_categories_to_equipment_users(): void
     {
         EquipmentCategory::create([
-            'code' => 'laptop',
+            'code' => 'LAP-001',
             'name' => 'Laptops',
         ]);
         EquipmentCategory::create([
@@ -81,17 +102,22 @@ class EquipmentApiTest extends TestCase
             ->getJson('/api/equipment/categories')
             ->assertOk()
             ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.code', 'LAP-001')
             ->assertJsonPath('data.0.name', 'Laptops');
     }
 
     public function test_equipment_can_be_listed_read_and_updated(): void
     {
         $category = EquipmentCategory::create([
-            'code' => 'laptop',
+            'code' => 'LAP-001',
             'name' => 'Laptops',
         ]);
+        $newCategory = EquipmentCategory::create([
+            'code' => 'PRN-001',
+            'name' => 'Impresoras',
+        ]);
         $equipment = Equipment::create([
-            'asset_tag' => 'LAP-001',
+            'asset_tag' => 'LAP-001-0001',
             'category_id' => $category->getKey(),
         ]);
         $token = $this->tokenForPermissions([
@@ -104,7 +130,7 @@ class EquipmentApiTest extends TestCase
             ->getJson('/api/equipment')
             ->assertOk()
             ->assertJsonPath('data.total', 1)
-            ->assertJsonPath('data.data.0.asset_tag', 'LAP-001');
+            ->assertJsonPath('data.data.0.asset_tag', 'LAP-001-0001');
 
         $this->withToken($token)
             ->getJson("/api/equipment/{$equipment->getKey()}")
@@ -113,17 +139,19 @@ class EquipmentApiTest extends TestCase
 
         $this->withToken($token)
             ->patchJson("/api/equipment/{$equipment->getKey()}", [
-                'asset_tag' => 'LAP-002',
-                'category_id' => $category->getKey(),
+                'asset_tag' => 'ETIQUETA-MANUAL',
+                'category_id' => $newCategory->getKey(),
                 'brand' => 'Dell',
             ])
             ->assertOk()
-            ->assertJsonPath('data.asset_tag', 'LAP-002')
+            ->assertJsonPath('data.asset_tag', 'LAP-001-0001')
+            ->assertJsonPath('data.category.code', 'PRN-001')
             ->assertJsonPath('data.brand', 'Dell');
 
         $this->assertDatabaseHas('equipment', [
             'id' => $equipment->getKey(),
-            'asset_tag' => 'LAP-002',
+            'asset_tag' => 'LAP-001-0001',
+            'category_id' => $newCategory->getKey(),
             'brand' => 'Dell',
         ]);
     }
@@ -244,10 +272,10 @@ class EquipmentApiTest extends TestCase
 
         $response = $this->withToken($token)
             ->postJson('/api/equipment-categories', [
-                'code' => 'keyboard',
                 'name' => 'Teclados',
             ])
-            ->assertCreated();
+            ->assertCreated()
+            ->assertJsonPath('data.code', 'TEC-001');
 
         $categoryId = $response->json('data.id');
 
@@ -301,23 +329,38 @@ class EquipmentApiTest extends TestCase
         $this->assertSame('laptop', $equipment->fresh()->category?->code);
     }
 
-    public function test_category_cannot_be_created_with_an_existing_code(): void
+    public function test_category_code_is_generated_from_name_and_cannot_be_overridden(): void
     {
-        EquipmentCategory::create([
-            'code' => 'laptop',
-            'name' => 'Laptops',
+        $token = $this->tokenForPermissions([
+            'create_equipment_category',
+            'update_equipment_category',
         ]);
-        $token = $this->tokenForPermissions(['create_equipment_category']);
+
+        $firstCategory = $this->withToken($token)
+            ->postJson('/api/equipment-categories', [
+                'code' => 'manual',
+                'name' => 'Cámaras web',
+                'active' => true,
+            ])
+            ->assertCreated()
+            ->assertJsonPath('data.code', 'CAM-001');
+
+        $firstCategoryId = $firstCategory->json('data.id');
 
         $this->withToken($token)
             ->postJson('/api/equipment-categories', [
-                'code' => 'laptop',
-                'name' => 'Laptops duplicada',
+                'name' => 'Cámaras web',
                 'active' => true,
             ])
-            ->assertUnprocessable()
-            ->assertJsonValidationErrors('code');
+            ->assertCreated()
+            ->assertJsonPath('data.code', 'CAM-002');
 
-        $this->assertDatabaseCount('equipment_categories', 1);
+        $this->withToken($token)
+            ->patchJson("/api/equipment-categories/{$firstCategoryId}", [
+                'name' => 'Cámaras de seguridad',
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.name', 'Cámaras de seguridad')
+            ->assertJsonPath('data.code', 'CAM-001');
     }
 }
