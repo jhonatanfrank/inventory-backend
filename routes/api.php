@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\EquipmentAssignmentController;
 use App\Http\Controllers\EquipmentCategoryController;
@@ -13,10 +14,16 @@ Route::group([
 ], function ($router) {
     Route::post('/login', [AuthController::class, 'login'])->name('login');
     Route::post('/me', [AuthController::class, 'me'])->middleware(['auth:api', 'token-version'])->name('me');
+    Route::patch('/profile', [AuthController::class, 'updateProfile'])
+        ->middleware(['auth:api', 'token-version'])
+        ->name('profile.update');
     Route::post('/logout', [AuthController::class, 'logout'])->middleware(['auth:api', 'token-version'])->name('logout');
 });
 
 Route::group(['middleware' => ['auth:api', 'token-version']], function () {
+    Route::get('dashboard/summary', [DashboardController::class, 'summary'])
+        ->middleware('permission:dashboard');
+
     Route::get('permissions', [PermissionController::class, 'index'])->middleware('permission:list_permission');
 
     Route::get('employees', [EmployeeController::class, 'index'])

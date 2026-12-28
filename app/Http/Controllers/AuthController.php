@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Auth\UpdateAuthenticatedUserProfileAction;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\UpdateProfileRequest;
 use App\Models\User;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Validator;
 
 // use Validator;
@@ -21,7 +24,17 @@ class AuthController extends Controller
         $validator = Validator::make(request()->all(), [
             'name' => 'required',
             'email' => 'required|email|unique:users',
-            'password' => 'required|min:8',
+            'password' => [
+                'required',
+                'string',
+                'min:8',
+                'regex:/[A-Z]/',
+                'regex:/[0-9]/',
+                'regex:/[^A-Za-z0-9]/',
+            ],
+        ], [
+            'password.min' => 'La contraseña debe tener al menos 8 caracteres.',
+            'password.regex' => 'La contraseña debe incluir una mayúscula, un número y un símbolo.',
         ]);
 
         if ($validator->fails()) {
@@ -76,6 +89,17 @@ class AuthController extends Controller
             'created_at' => $user->created_at,
             'updated_at' => $user->updated_at,
         ]);
+    }
+
+    public function updateProfile(
+        UpdateProfileRequest $request,
+        UpdateAuthenticatedUserProfileAction $action
+    ): JsonResponse {
+        return response()->json([
+            'success' => true,
+            'message' => 'Perfil actualizado correctamente.',
+            'data' => $action->execute($request->user(), $request->validated()),
+        ], 200);
     }
 
     /**
