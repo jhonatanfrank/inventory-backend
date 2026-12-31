@@ -8,7 +8,11 @@ class ListPermissionsAction
 {
     public function execute()
     {
-        return Permission::all()
+        return Permission::query()
+            ->where('guard_name', 'api')
+            ->orderBy('module')
+            ->orderBy('display_name')
+            ->get()
             ->groupBy('module')
             ->map(function ($items, $module) {
                 return [

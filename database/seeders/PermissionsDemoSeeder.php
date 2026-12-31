@@ -25,8 +25,13 @@ class PermissionsDemoSeeder extends Seeder
             // Dashboard
             ['name' => 'dashboard', 'module' => 'Dashboard', 'display_name' => 'Dashboard'],
 
-            // Permissions
-            // ['name' => 'list_permission', 'module' => 'Permisos', 'display_name' => 'Listar'],
+            // Roles and permissions
+            ['name' => 'list_role', 'module' => 'Roles', 'display_name' => 'Listar'],
+            ['name' => 'read_role', 'module' => 'Roles', 'display_name' => 'Ver'],
+            ['name' => 'create_role', 'module' => 'Roles', 'display_name' => 'Crear'],
+            ['name' => 'update_role', 'module' => 'Roles', 'display_name' => 'Actualizar'],
+            ['name' => 'delete_role', 'module' => 'Roles', 'display_name' => 'Eliminar'],
+            ['name' => 'list_permission', 'module' => 'Permisos', 'display_name' => 'Listar'],
 
             // Equipment categories
             ['name' => 'list_equipment_category', 'module' => 'Categorías de equipos', 'display_name' => 'Listar'],
@@ -86,10 +91,10 @@ class PermissionsDemoSeeder extends Seeder
 
         // Crear usuarios y asignar roles (si no existen)
         $userSuperAdmin = \App\Models\User::firstOrCreate(
-            ['email' => 'frank_mch97@hotmail.com'],
+            ['email' => 'superadmin@example.com'],
             [
-                'name' => 'Frank Jhonatan Chancafe Miramira',
-                'password' => bcrypt('@Frank123123')
+                'name' => 'Jhonatan Chancafe',
+                'password' => bcrypt('@ContraseñaSuperSegura123###')
             ]
         );
         $userSuperAdmin->assignRole($roleSuperAdmin);
@@ -102,23 +107,5 @@ class PermissionsDemoSeeder extends Seeder
             ]
         );
         $userVisitor->assignRole($roleVisitor);
-
-        // =========================
-        // USUARIOS ALEATORIOS (40)
-        // =========================
-        for ($i = 1; $i <= 20; $i++) {
-
-            $email = "user{$i}@test.local";
-
-            $user = User::firstOrCreate(
-                ['email' => $email],
-                [
-                    'name' => fake()->name(),
-                    'password' => bcrypt('123123123'),
-                ]
-            );
-
-            $user->assignRole($roleVisitor);
-        }
     }
 }

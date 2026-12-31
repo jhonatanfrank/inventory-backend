@@ -7,6 +7,7 @@ use App\Http\Controllers\EquipmentAssignmentController;
 use App\Http\Controllers\EquipmentCategoryController;
 use App\Http\Controllers\EquipmentController;
 use App\Http\Controllers\PermissionController;
+use App\Http\Controllers\RoleController;
 use Illuminate\Support\Facades\Route;
 
 Route::group([
@@ -25,6 +26,13 @@ Route::group(['middleware' => ['auth:api', 'token-version']], function () {
         ->middleware('permission:dashboard');
 
     Route::get('permissions', [PermissionController::class, 'index'])->middleware('permission:list_permission');
+
+    Route::get('roles', [RoleController::class, 'index'])->middleware('permission:list_role');
+    Route::post('roles', [RoleController::class, 'store'])->middleware('permission:create_role');
+    Route::get('roles/{role}', [RoleController::class, 'show'])->middleware('permission:read_role');
+    Route::match(['put', 'patch'], 'roles/{role}', [RoleController::class, 'update'])
+        ->middleware('permission:update_role');
+    Route::delete('roles/{role}', [RoleController::class, 'destroy'])->middleware('permission:delete_role');
 
     Route::get('employees', [EmployeeController::class, 'index'])
         ->middleware('permission:list_employee|create_equipment_assignment');
